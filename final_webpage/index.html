@@ -1,0 +1,460 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BEARS — Final Project Report</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      color: #111;
+      max-width: 880px;
+      margin: 2rem auto;
+      padding: 0 1.25rem;
+    }
+
+    header {
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.8rem;
+    }
+
+    h2 {
+      margin-top: 1.85rem;
+      margin-bottom: 0.55rem;
+      font-size: 1.3rem;
+      border-bottom: 1px solid #e5e5e5;
+      padding-bottom: 0.2rem;
+    }
+
+    h3 {
+      margin-top: 1.25rem;
+      margin-bottom: 0.35rem;
+      font-size: 1.08rem;
+    }
+
+    h4 {
+      margin-top: 0.9rem;
+      margin-bottom: 0.25rem;
+      font-size: 0.98rem;
+      color: #222;
+    }
+
+    p {
+      margin: 0.45rem 0 0.8rem 0;
+    }
+
+    ul {
+      margin: 0.35rem 0 0.8rem 0;
+      padding-left: 1.35rem;
+    }
+
+    li {
+      margin-bottom: 0.3rem;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 0.75rem 0 1rem 0;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 0.42rem 0.6rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f7f7f7;
+    }
+
+    .subtitle {
+      color: #444;
+      margin: 0.15rem 0;
+    }
+
+    .placeholder {
+      border: 1px dashed #888;
+      background: #fafafa;
+      padding: 0.75rem 1rem;
+      margin: 0.6rem 0 1rem 0;
+      color: #444;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin: 0.75rem 0 1.1rem 0;
+    }
+
+    .media-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.85rem;
+      margin: 0.75rem 0 1.1rem 0;
+    }
+
+    figure {
+      margin: 0.6rem 0 1.05rem 0;
+      border: 1px solid #ddd;
+      background: #fafafa;
+      padding: 0.6rem;
+    }
+
+    .media-grid figure,
+    .media-grid-4 figure {
+      margin: 0;
+    }
+
+    figure img,
+    figure video {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #000;
+    }
+
+    .phone-frame {
+      max-height: 440px;
+      width: auto !important;
+      margin: 0 auto;
+    }
+
+    figcaption {
+      font-size: 0.88rem;
+      color: #333;
+      margin-top: 0.45rem;
+    }
+
+    /* Abstract: GIF on the left, text on the right */
+    .abstract-content {
+      display: grid;
+      grid-template-columns: 38% 1fr;
+      gap: 1.25rem;
+      align-items: stretch;
+      margin: 0.75rem 0 1.1rem 0;
+    }
+
+    .abstract-content img {
+      width: 100%;
+      height: 350px;
+      object-fit: cover;
+    }
+
+    .abstract-content p {
+      margin: 0;
+    }
+
+    @media (max-width: 600px) {
+      .abstract-content {
+        grid-template-columns: 1fr;
+      }
+
+      .abstract-content img {
+        height: auto;
+      }
+    }
+    @media print {
+      body {
+        margin: 0;
+        padding: 0;
+        font-size: 10pt;
+      }
+
+      figure, table, .placeholder {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>BEARS: Believable Environment-Aware Reality Simulator</h1>
+    <p class="subtitle">UC Berkeley CS 184 Final Project &middot; Team: Ronak Sinha, Nicole Phan, Jason Wang, Erica Liu</p>
+  </header>
+
+  <section id="abstract">
+    <h2>Abstract</h2>
+
+    <div class="abstract-content">
+      <img src="media/intro.gif" alt="BEARS project introduction">
+
+      <p>
+        BEARS (Believable Environment-Aware Reality Simulator) is an augmented reality capture and
+        lighting system that makes virtual 3D characters look physically grounded in real indoor
+        spaces. Standard mobile AR frameworks rely on low-dynamic-range ambient probes and simple
+        blob shadows, which often leave virtual objects looking too dark, off-color, or pasted onto
+        the scene. Our project progressed in two main phases. Through the milestone, we built a
+        controlled synthetic test bed and an offline reconstruction and rendering pipeline that
+        recovers room geometry, 3D emitters, sunlight, and camera characteristics. After the
+        milestone, we ported guided LiDAR scanning, locked global-tone-curve HDR light probes,
+        on-device panorama stitching, RealityKit image-based lighting, and physical ground interaction directly onto an iPhone.
+      </p>
+    </div>
+  </section>
+
+  <section id="technical-approach">
+    <h2>Technical Approach</h2>
+
+    <h3>Phase 1: Up to the Milestone (Offline Prototype &amp; Synthetic Test Bed)</h3>
+    <p>
+      To build and rigorously test our lighting pipeline before moving onto a phone, we first
+      constructed a seeded synthetic benchmark in Blender alongside an offline reconstruction and
+      rendering pipeline.
+    </p>
+
+    <h4>1.1 Synthetic Test Bed &amp; Room Reconstruction</h4>
+    <p>
+      We procedurally generated eight repeatable indoor rooms spanning four lighting and material
+      scenarios (daylight with a sun patch, warm mixed tungsten, single bare-bulb hardlight, and
+      glossy tile) split into development and held-out test scenes, along with a custom rigged
+      plush character and simulated phone camera noise, LiDAR depth, and tracking jitter. Using
+      multi-view depth fusion, posed LiDAR frames are aligned into a room mesh with 0.5&ndash;0.7 cm
+      median accuracy (600,000-triangle meshes in our milestone evaluation).
+    </p>
+
+    <h4>1.2 3D Light Lifting, Differential Rendering &amp; Camera Matching</h4>
+    <p>
+      Captured HDR views are projected onto the reconstructed mesh so the entire room acts as a
+      bounce-light enclosure. Regions much brighter than the room median across multiple views
+      are lifted into explicit 3D area or bulb lights, while direct sunlight direction and strength
+      are solved from sunlit floor patches (with a measured shadow mask so window frames cast crisp
+      shadows onto the character). We also estimate floor albedo and roughness from radiance or
+      phone-torch pairs.
+    </p>
+
+    <p>
+      To composite the character onto video while preserving real background detail, we use
+      <strong>linear-light differential rendering</strong>: each frame is path-traced twice&mdash;once
+      with the virtual character and once with the empty reconstructed room&mdash;and only the
+      lighting and shadow difference is applied to the camera plate. We then match the physical
+      camera's tone curve, white balance, sensor noise, motion blur, and rolling shutter. To run
+      at interactive speeds, we also implemented a resident GPU path tracer (Mitsuba 3 / OptiX)
+      that keeps the room on the GPU and updates only the camera and character pose each frame.
+    </p>
+
+    <h3>Phase 2: Post-Milestone (Real-World Diagnostics &amp; Live iPhone AR App)</h3>
+    <p>
+      After validating the offline pipeline on synthetic scenes, we tested how well it generalized
+      to real indoor captures and translated the core capture and HDR relighting workflow into a
+      standalone iOS LiDAR app. Overall, our work utilized the sources we cited for a novel
+      application rather than using a different method that achieved a similar goal.
+    </p>
+
+    <h4>2.1 Guided LiDAR Scanning &amp; Cross-Session Alignment (iPhone)</h4>
+    <p>
+      On the iPhone, the user starts with a guided LiDAR room scan. Live coverage indicators track
+      floor, wall, and ceiling area until the enclosure is complete, saving the 3D mesh, semantic
+      surface labels (floor, walls, ceiling, furniture, windows, doors), posed depth keyframes,
+      and a spatial map. Subsequent light-probe and video sessions relocalize against that saved
+      map so geometry, probes, and camera poses all share one coordinate frame.
+    </p>
+
+    <h4>2.2 Multi-Direction HDR Light Probes</h4>
+    <p>
+      Standing where the virtual object will go, the user captures a multi-direction light probe
+      (up to 29 in a full sweep). At each direction, the app shoots at different exposures.
+      The app then merges these bracketed images into an HDR panorama, preserving detail
+      in both bright light sources and darker parts of the room. The panorama provides the environment
+      lighting and reflections for the virtual object.
+    </p>
+
+    <h4>2.3 Live RealityKit Preview &amp; Ground Interaction (iPhone)</h4>
+    <p>
+      In recording mode, the captured HDR panorama directly lights placed virtual models in
+      RealityKit while the app records unstabilized 4K video, per-frame poses, LiDAR depth,
+      person segmentation masks, audio, and 1&times;&ndash;3&times; metadata-driven digital zoom
+      (keeping ARKit tracking locked on the 1&times; lens).
+    </p>
+
+    <h3>Challenges and Lessons</h3>
+    <p>
+      Because we wanted to make our project an interactive experience on a mobile app that could
+      synthesize the user's surroundings, there were many challenges when trying to port over logic that
+      worked on our computers onto iOS development (Swift). For example, one compromise made in the scanning
+      element of the project was downsampling the captured frames so that on-phone processing would not take
+      an excessive amount of time or memory.
+    </p>
+
+    <p>
+      In addition, as a result of our project being based on real-world surroundings that are often
+      cluttered and noisy, the results we got were sometimes inconsistent. For example, if there were many different
+      light sources in a room, our adaptive shadows feature would sometimes only consider the closest light source.
+    </p>
+
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+
+    <h3>Milestone Results</h3>
+    <p>
+      Before moving to real-world captures and iPhone deployment, we evaluated our full offline
+      reconstruction and differential rendering pipeline on four held-out synthetic rooms against
+      path-traced ground truth.
+    </p>
+
+    <figure>
+      <img src="media/hero_daylight.gif" alt="Ground truth next to our composite in a sunlit room">
+      <figcaption>
+        <strong>Held-Out Daylight Room:</strong> Path-traced ground truth with the creature
+        physically in the room (left) compared with our composite onto empty camera footage (right).
+      </figcaption>
+    </figure>
+
+    <div>
+      <figure>
+        <img src="media/rooms_tungsten.gif" alt="Warm tungsten room comparison">
+        <figcaption>
+          <strong>Tungsten Room:</strong> Ground truth vs. ARKit-style baseline (turns creature
+          brown) vs. our camera-matched composite (recovers true color).
+        </figcaption>
+      </figure>
+    </div>
+    <div>
+      <figure>
+        <img src="media/rooms_hardlight.gif" alt="Bare bulb hardlight room comparison">
+        <figcaption>
+          <strong>Hardlight Room:</strong> Ground truth vs. ARKit-style baseline (blob shadow) vs.
+          ours (accurate directional shadow from the bare bulb).
+        </figcaption>
+      </figure>
+    </div>
+    <div>
+      <figure>
+        <img src="media/realtime_daylight.gif" alt="Offline vs real-time GPU comparison">
+        <figcaption>
+          <strong>Real-Time GPU Rendering:</strong> Ground truth vs. offline Blender (~6 s/frame)
+          vs. real-time Mitsuba 3 (<strong>33 ms/frame</strong> at 640&times;480).
+        </figcaption>
+      </figure>
+    </div>
+
+    <h3>Post-Milestone Results: Live iPhone AR Capture &amp; Probe Lighting</h3>
+    <p>
+      Finally, we brought guided LiDAR scanning, locked-exposure HDR probe capture, on-device
+      panorama stitching, and live RealityKit relighting onto the iPhone. The recordings below show
+      virtual models lit directly by the captured room panorama as the camera moves.
+    </p>
+
+    <div class="media-grid-4">
+      <figure>
+        <img src="media/slides_image10.png" alt="Guided LiDAR room scan interface">
+        <figcaption><strong>Step 1 (Scan):</strong> Guided LiDAR scan and spatial map alignment.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="media/slides_image9.png" alt="Guided HDR light probe capture interface">
+        <figcaption><strong>Step 2 (Light):</strong> Multi-direction bracketed probe capture.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="media/slides_image7.png" alt="Placed virtual fox lit by RealityKit probe">
+        <figcaption><strong>Step 3 (Place &amp; Record):</strong> Live model lit by the captured panorama.</figcaption>
+      </figure>
+    </div>
+    
+    <div class="media-grid">
+      <figure>
+        <img src="media/slides_image8.png" alt="On-device stitched equirectangular panorama">
+        <figcaption><strong>Probe Panorama:</strong> Stitched 360&deg; environment map of the kitchen.</figcaption>
+      </figure>
+    </div>
+
+    <div class="media-grid">
+      <figure>
+        <video class="phone-frame" controls loop muted playsinline src="media/composite_fox.mov">
+          <a href="media/composite_fox.mov">Download composite_fox.mov</a>
+        </video>
+        <figcaption>
+          <strong>Live iPhone Kitchen Demo (Fox):</strong> Screen recording
+          (<a href="media/composite_fox.mov"><code>composite_fox.mov</code></a>, 14 s) of the virtual
+          fox placed on a sunlit kitchen table and shaded by the captured room panorama.
+        </figcaption>
+      </figure>
+
+      <figure>
+        <video class="phone-frame" controls loop muted playsinline src="media/composite_bear.mov">
+          <a href="media/composite_bear.mov">Download composite_bear.mov</a>
+        </video>
+        <figcaption>
+          <strong>Live iPhone Reflection Demo (Bear Placeholder):</strong> Screen recording
+          (<a href="media/composite_bear.mov"><code>composite_bear.mov</code></a>, 5 s) of a
+          glossy placeholder character reflecting the room from the captured HDR probe.
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="media-grid">
+      <figure>
+        <video class="phone-frame" controls loop muted playsinline src="media/shadows-shaded.mov">
+          <a href="media/shadows-shaded.mov">Download shadows-shaded.mov</a>
+        </video>
+        <figcaption>
+          <strong>Character Shading Away from Light:</strong> Demonstration of a virtual
+          character positioned away from the main light source, appearing heavily shadowed
+          under the captured room lighting.
+        </figcaption>
+      </figure>
+
+      <figure>
+        <video class="phone-frame" controls loop muted playsinline src="media/shadows_changing_1.mp4">
+          <a href="media/shadows_changing_1.mp4">Download shadows_changing_1.mp4</a>
+        </video>
+        <figcaption>
+          <strong>Changing Shadow Conditions (1):</strong> Demonstration of how the
+          character's shadows respond to changes in the lighting environment.
+        </figcaption>
+      </figure>
+
+      <figure>
+        <video class="phone-frame" controls loop muted playsinline src="media/shadows_changing_2.mp4">
+          <a href="media/shadows_changing_2.mp4">Download shadows_changing_2.mp4</a>
+        </video>
+        <figcaption>
+          <strong>Changing Shadow Conditions (2):</strong> A second demonstration of
+          dynamic shadow changes under different lighting conditions.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="references">
+    <h2>References</h2>
+    <ul>
+      <li>Apple Developer Documentation &mdash; ARKit, RealityKit, Vision, and ReplayKit.</li>
+      <li>Blender Documentation &mdash; Cycles, Eevee, and Principled BSDF.</li>
+      <li>Mitsuba 3 &amp; NVIDIA OptiX Hardware Ray Tracing Documentation.</li>
+      <li>Radiance RGBE High Dynamic Range Image Format (<code>.hdr</code>).</li>
+      <li>FLIP &amp; LPIPS perceptual image evaluation metrics.</li>
+      <li>Real-world datasets and generative baselines evaluated in our experiments: ARKitScenes, MIT Multi-Illumination, Eyeful Tower, ZeroComp, SpotLight, LuxDiT, DiffusionLight-Turbo, and Marigold-IID.</li>
+      <li>OpenCV Image Processing Documentation.</li>
+    </ul>
+  </section>
+
+  <section id="contributions">
+    <h2>Contributions from Each Team Member</h2>
+    <div class="placeholder">
+      <ul>
+        <li>Ronak Sinha:</li>
+        <li>Nicole Phan: Reconstructed and visualized the milestone room, prototyped fox movement and ground interaction on a separate branch, designed and revised presentation slides, and narrated part of the project video.</li>
+        <li>Jason Wang: Designed webpage, presentation, and videos</li>
+        <li>Erica Liu: Implemented live rendering in mobile app, improved mobile experience, tested cast shadows, and contributed to presentation and video.</li>
+      </ul>
+    </div>
+  </section>
+
+</body>
+</html>
